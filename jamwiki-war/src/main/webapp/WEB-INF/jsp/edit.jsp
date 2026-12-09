@@ -77,11 +77,12 @@
 &nbsp;&nbsp;&nbsp;
 <input type="checkbox" value="true" name="minorEdit"<c:if test="${minorEdit}"> checked</c:if> id="minorEdit" accesskey="i" />
 <label for="minorEdit"><fmt:message key="edit.caption.minor" /></label>
-<security:authorize ifNotGranted="ROLE_ANONYMOUS">
+<%-- the user principal is only set for logged-in (non-anonymous) users --%>
+<c:if test="${not empty pageContext.request.userPrincipal}">
 &nbsp;&nbsp;&nbsp;
 <input type="checkbox" value="true" name="watchTopic"<c:if test="${watchTopic}"> checked</c:if> id="watchTopic" accesskey="w" />
 <label for="watchTopic"><fmt:message key="edit.caption.watch" /></label>
-</security:authorize>
+</c:if>
 </p>
 
 <c:if test="${!empty contentsResolve}">

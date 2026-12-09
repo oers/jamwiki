@@ -25,7 +25,7 @@
     contentType="text/html; charset=utf-8"
 %>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 
 <c:set var="initialized"><%= Environment.getValue(Environment.PROP_BASE_INITIALIZED) %></c:set>
 <c:set var="defaultTopic"><%= VirtualWiki.defaultVirtualWiki().getRootTopicName() %></c:set>

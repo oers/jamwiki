@@ -16,8 +16,8 @@
  */
 package org.jamwiki.servlets;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
 import org.jamwiki.db.WikiDatabase;
 import org.jamwiki.utils.WikiCache;
 import org.jamwiki.utils.WikiUtil;
@@ -31,7 +31,7 @@ public class JAMWikiListener implements ServletContextListener {
 	/**
 	 * Initialize the database connection pool and disk cache.
 	 *
-	 * @see javax.servlet.ServletContextListener#contextInitialized(javax.servlet.ServletContextEvent)
+	 * @see jakarta.servlet.ServletContextListener#contextInitialized(jakarta.servlet.ServletContextEvent)
 	 */
 	public void contextInitialized(ServletContextEvent arg0) {
 		if (!WikiUtil.isFirstUse()) {
@@ -43,7 +43,7 @@ public class JAMWikiListener implements ServletContextListener {
 	/**
 	 * Clean up the database connection pool and disk cache.
 	 *
-	 * @see javax.servlet.ServletContextListener#contextDestroyed(javax.servlet.ServletContextEvent)
+	 * @see jakarta.servlet.ServletContextListener#contextDestroyed(jakarta.servlet.ServletContextEvent)
 	 */
 	public void contextDestroyed(ServletContextEvent arg0) {
 		WikiDatabase.shutdown();

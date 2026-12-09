@@ -7,7 +7,8 @@ Mirror of jamwiki from http://jamwiki.org and https://jamwiki.svn.sourceforge.ne
 ## Build
 
 Requires Java 17+ (CI uses Java 21). For local development the wiki runs on
-Jetty 12 (EE8 environment, `javax.servlet`) via the Jetty Maven plugin:
+Jetty 12 (EE11 environment, `jakarta.servlet` 6.1) via the Jetty Maven plugin.
+The WAR requires a Jakarta EE 11 servlet container (e.g. Jetty 12 EE11, Tomcat 11):
 
     mvn verify
     cd jamwiki-war && mvn jetty:run   # http://localhost:8080/jamwiki

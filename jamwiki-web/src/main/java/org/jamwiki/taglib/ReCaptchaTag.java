@@ -18,9 +18,9 @@ package org.jamwiki.taglib;
 
 import java.io.IOException;
 import java.util.Properties;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.tagext.BodyTagSupport;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.tagext.BodyTagSupport;
 import org.jamwiki.utils.WikiLogger;
 import org.jamwiki.validator.ReCaptchaUtil;
 

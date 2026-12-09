@@ -4,9 +4,9 @@
     xmlns:b="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans
-             http://www.springframework.org/schema/beans/spring-beans-3.1.xsd
+             https://www.springframework.org/schema/beans/spring-beans.xsd
              http://www.springframework.org/schema/security
-             http://www.springframework.org/schema/security/spring-security-3.1.xsd">
+             https://www.springframework.org/schema/security/spring-security.xsd">
 
 	<!--
 	This section contains the basic Spring Security configuration settings.  The intercept-url elements
@@ -15,48 +15,60 @@
 	element implements Spring Security's basic anonymous user permissions - note that these will be updated
 	by the JAMWikiAnonymousProcessingFilter.
 	-->
-	<http pattern="/**/Special:RecentChangesFeed" security="none" />
-	<http pattern="/**/Special:Setup" security="none" />
-	<http pattern="/**/*.jsp*" security="none" />
-	<http pattern="/**/jamwiki.css" security="none" />
-	<http pattern="/images/**" security="none" />
-	<http pattern="/js/**" security="none" />
-	<http pattern="/uploads/**" security="none" />
-	<http auto-config="false" entry-point-ref="authenticationEntryPoint">
+	<http pattern="^(/.*)?/Special:RecentChangesFeed(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^(/.*)?/Special:Setup(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^(/.*)?/[^/]*\.jsp[^/]*(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^(/.*)?/jamwiki\.css(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^/images(/.*)?(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^/js(/.*)?(\?.*)?$" request-matcher="regex" security="none" />
+	<http pattern="^/uploads(/.*)?(\?.*)?$" request-matcher="regex" security="none" />
+	<http entry-point-ref="authenticationEntryPoint" request-matcher="regex">
 		<!--
 		The intercept-url element defines the roles or authentication states that are required
-		to access a URL path.  Roles should be comma-delimited.  To restrict pages by user type
-		instead of user role the following values can be used:
-		  * IS_AUTHENTICATED_ANONYMOUSLY - Allow access to any user.
-		  * IS_AUTHENTICATED_REMEMBERED - Allow access to logged-in users or users with a "remember me" cookie.
-		  * IS_AUTHENTICATED_FULLY - Allow access to logged-in users.
-		To remove all Spring Security processing from a page use the filters="none" attribute.
+		to access a URL path.  Patterns are regular expressions matched against the path within
+		the application (e.g. "/en/Special:Edit").  Access rules are Spring Security expressions,
+		for example:
+		  * hasAuthority('ROLE_X') / hasAnyAuthority('ROLE_X','ROLE_Y') - Require one of the roles.
+		  * permitAll - Allow access to any user.
+		  * isRememberMe() or isFullyAuthenticated() - Allow access to logged-in users or users with a "remember me" cookie.
+		  * isFullyAuthenticated() - Allow access to logged-in users.
+		To remove all Spring Security processing from a page use a separate http element with security="none".
 		-->
-		<intercept-url pattern="/**/Special:Account" access="ROLE_REGISTER,IS_AUTHENTICATED_REMEMBERED" />
-		<intercept-url pattern="/**/Special:Admin" access="ROLE_SYSADMIN" />
-		<intercept-url pattern="/**/Special:Block" access="ROLE_ADMIN" />
-		<intercept-url pattern="/**/Special:Edit" access="ROLE_EDIT_EXISTING,ROLE_EDIT_NEW" />
-		<intercept-url pattern="/**/Special:Import" access="ROLE_IMPORT" />
-		<intercept-url pattern="/**/Special:Login" access="IS_AUTHENTICATED_ANONYMOUSLY" />
-		<intercept-url pattern="/**/Special:Maintenance" access="ROLE_SYSADMIN" />
-		<intercept-url pattern="/**/Special:Manage" access="ROLE_ADMIN" />
-		<intercept-url pattern="/**/Special:Move" access="ROLE_MOVE" />
-		<intercept-url pattern="/**/Special:Roles" access="ROLE_SYSADMIN" />
-		<intercept-url pattern="/**/Special:Translation" access="ROLE_TRANSLATE" />
-		<intercept-url pattern="/**/Special:Unblock" access="ROLE_ADMIN" />
-		<intercept-url pattern="/**/Special:Upload" access="ROLE_UPLOAD" />
-		<intercept-url pattern="/**/Special:Upgrade" access="ROLE_SYSADMIN" />
-		<intercept-url pattern="/**/Special:VirtualWiki" access="ROLE_SYSADMIN" />
-		<intercept-url pattern="/**" access="ROLE_VIEW" />
+		<intercept-url pattern="^(/.*)?/Special:Account(\?.*)?$" access="hasAuthority('ROLE_REGISTER') or isRememberMe() or isFullyAuthenticated()" />
+		<intercept-url pattern="^(/.*)?/Special:Admin(\?.*)?$" access="hasAuthority('ROLE_SYSADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Block(\?.*)?$" access="hasAuthority('ROLE_ADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Edit(\?.*)?$" access="hasAnyAuthority('ROLE_EDIT_EXISTING','ROLE_EDIT_NEW')" />
+		<intercept-url pattern="^(/.*)?/Special:Import(\?.*)?$" access="hasAuthority('ROLE_IMPORT')" />
+		<intercept-url pattern="^(/.*)?/Special:Login(\?.*)?$" access="permitAll" />
+		<intercept-url pattern="^(/.*)?/Special:Maintenance(\?.*)?$" access="hasAuthority('ROLE_SYSADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Manage(\?.*)?$" access="hasAuthority('ROLE_ADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Move(\?.*)?$" access="hasAuthority('ROLE_MOVE')" />
+		<intercept-url pattern="^(/.*)?/Special:Roles(\?.*)?$" access="hasAuthority('ROLE_SYSADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Translation(\?.*)?$" access="hasAuthority('ROLE_TRANSLATE')" />
+		<intercept-url pattern="^(/.*)?/Special:Unblock(\?.*)?$" access="hasAuthority('ROLE_ADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:Upload(\?.*)?$" access="hasAuthority('ROLE_UPLOAD')" />
+		<intercept-url pattern="^(/.*)?/Special:Upgrade(\?.*)?$" access="hasAuthority('ROLE_SYSADMIN')" />
+		<intercept-url pattern="^(/.*)?/Special:VirtualWiki(\?.*)?$" access="hasAuthority('ROLE_SYSADMIN')" />
+		<intercept-url pattern="^.*$" access="hasAuthority('ROLE_VIEW')" />
 		<access-denied-handler ref="jamwikiAccessDeniedHandler" />
 		<remember-me key="jam35Wiki" services-alias="_rememberMeServices" />
+		<!-- JAMWiki forms do not send CSRF tokens -->
+		<csrf disabled="true" />
 		<anonymous key="jam35Wiki" />
 		<!-- note that the JAMWiki LoginServlet will add the appropriate logout success URL to the request during logout -->
-		<logout success-handler-ref="jamwikiLogoutSuccessHandler" />
+		<logout logout-url="/j_spring_security_logout" success-handler-ref="jamwikiLogoutSuccessHandler" />
 		<custom-filter position="FORM_LOGIN_FILTER" ref="authenticationProcessingFilter" />
 		<custom-filter before="EXCEPTION_TRANSLATION_FILTER" ref="jamwikiPostAuthenticationFilter" />
 	</http>
 
+	<!--
+	JAMWiki URLs may contain ";jsessionid=..." path parameters, which Spring Security's
+	default firewall rejects.
+	-->
+	<http-firewall ref="httpFirewall" />
+	<b:bean id="httpFirewall" class="org.springframework.security.web.firewall.StrictHttpFirewall">
+		<b:property name="allowSemicolon" value="true" />
+	</b:bean>
 	<!--
 	The authentication processing filter controls where a user will be sent when he tries to
 	access a protected URL and how that user will be authenticated after trying to login.
@@ -165,7 +177,7 @@
 	-->
 	<b:bean id="authenticationEntryPoint" class="org.jamwiki.authentication.JAMWikiAuthenticationProcessingFilterEntryPoint">
 		<!-- do not include virtual wiki in the url, JAMWikiAuthenticationProcessingFilterEntryPoint adds it -->
-		<b:property name="loginFormUrl" value="/Special:Login" />
+		<b:constructor-arg value="/Special:Login" />
 		<!-- a PortMapper has to be configured if this is true and we are not using default ports -->
 		<b:property name="forceHttps" value="false" />
 		<b:property name="errorMessageProvider" ref="jamwikiErrorMessageProvider" />

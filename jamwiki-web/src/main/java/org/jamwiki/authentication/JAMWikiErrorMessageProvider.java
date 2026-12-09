@@ -18,9 +18,8 @@ package org.jamwiki.authentication;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
-import org.springframework.security.web.util.AntPathRequestMatcher;
-import org.springframework.security.web.util.RequestMatcher;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.util.AntPathMatcher;
 import org.jamwiki.utils.WikiLogger;
 
 /**
@@ -31,7 +30,7 @@ import org.jamwiki.utils.WikiLogger;
 public class JAMWikiErrorMessageProvider {
 
 	private static final WikiLogger logger = WikiLogger.getLogger(JAMWikiErrorMessageProvider.class.getName());
-	private LinkedHashMap<RequestMatcher, String> matcherToKeyMap;
+	private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 	private LinkedHashMap<String, String> urlPatterns;
 
 	/**
@@ -52,14 +51,14 @@ public class JAMWikiErrorMessageProvider {
 	 *
 	 */
 	private String retrieveErrorKey(HttpServletRequest request) {
-		if (this.matcherToKeyMap == null) {
-			this.matcherToKeyMap = new LinkedHashMap<RequestMatcher, String>();
-			for (Map.Entry<String, String> entry : this.getUrlPatterns().entrySet()) {
-				this.matcherToKeyMap.put(new AntPathRequestMatcher(entry.getKey()), entry.getValue());
-			}
+		// match against the path within the application, as Spring Security's former
+		// AntPathRequestMatcher did
+		String path = request.getServletPath();
+		if (request.getPathInfo() != null) {
+			path += request.getPathInfo();
 		}
-		for (Map.Entry<RequestMatcher, String> entry : this.matcherToKeyMap.entrySet()) {
-			if (entry.getKey().matches(request)) {
+		for (Map.Entry<String, String> entry : this.getUrlPatterns().entrySet()) {
+			if (PATH_MATCHER.match(entry.getKey(), path)) {
 				return entry.getValue();
 			}
 		}

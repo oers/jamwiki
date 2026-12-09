@@ -22,9 +22,8 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import org.apache.commons.fileupload.FileItem;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jamwiki.WikiException;
@@ -88,7 +87,7 @@ public class UploadServlet extends JAMWikiServlet {
 	 */
 	private void upload(HttpServletRequest request, ModelAndView next, WikiPageInfo pageInfo) throws Exception {
 		String virtualWiki = pageInfo.getVirtualWikiName();
-		List<FileItem> fileItems = ServletUtil.processMultipartRequest(request);
+		List<UploadedItem> fileItems = ServletUtil.processMultipartRequest(request);
 		String filename = null;
 		String destinationFilename = null;
 		String contentType = null;
@@ -98,7 +97,7 @@ public class UploadServlet extends JAMWikiServlet {
 		File uploadedFile = null;
 		String url = null;
 		byte buff[] = null;
-		for (FileItem fileItem : fileItems) {
+		for (UploadedItem fileItem : fileItems) {
 			String fieldName = fileItem.getFieldName();
 			if (fileItem.isFormField()) {
 				if (fieldName.equals("description")) {
