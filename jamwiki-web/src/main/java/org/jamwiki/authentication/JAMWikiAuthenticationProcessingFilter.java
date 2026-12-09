@@ -18,14 +18,15 @@ package org.jamwiki.authentication;
 
 import java.io.IOException;
 import java.sql.Timestamp;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.jamwiki.DataAccessException;
 import org.jamwiki.WikiBase;
 import org.jamwiki.WikiException;
@@ -44,9 +45,31 @@ public class JAMWikiAuthenticationProcessingFilter extends UsernamePasswordAuthe
 	/**
 	 *
 	 */
+	/** URL (without context path and virtual wiki) that triggers authentication. */
+	private String filterProcessesUrl = JAMWikiAuthenticationConstants.SPRING_SECURITY_LOGIN_URL;
+
 	public JAMWikiAuthenticationProcessingFilter() {
 		super();
 		((SimpleUrlAuthenticationSuccessHandler)this.getSuccessHandler()).setTargetUrlParameter(JAMWikiAuthenticationConstants.SPRING_SECURITY_LOGIN_TARGET_URL_FIELD_NAME);
+		// Spring Security 6+ defaults to a request-scoped repository; store the
+		// authenticated context in the HTTP session as earlier versions did.
+		this.setSecurityContextRepository(new HttpSessionSecurityContextRepository());
+	}
+
+	/**
+	 * Return the URL (without context path and virtual wiki) that triggers authentication.
+	 */
+	public String getFilterProcessesUrl() {
+		return this.filterProcessesUrl;
+	}
+
+	/**
+	 * Set the URL (without context path and virtual wiki) that triggers authentication.
+	 */
+	@Override
+	public void setFilterProcessesUrl(String filterProcessesUrl) {
+		super.setFilterProcessesUrl(filterProcessesUrl);
+		this.filterProcessesUrl = filterProcessesUrl;
 	}
 
 	/**
@@ -61,6 +84,7 @@ public class JAMWikiAuthenticationProcessingFilter extends UsernamePasswordAuthe
 	 * FIXME - This method is needed due to the fact that different virtual
 	 * wikis may be used.
 	 */
+	@Override
 	protected boolean requiresAuthentication(HttpServletRequest request, HttpServletResponse response) {
 		String uri = request.getRequestURI();
 		// FIXME - move the "strip after semicolon" code to WikiUtil

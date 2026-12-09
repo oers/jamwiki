@@ -4,8 +4,8 @@
 %>
 
 <%@ taglib prefix="jamwiki" uri="http://jamwiki.org/taglib" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <fmt:setBundle basename="ApplicationResources" />
 
 <%@ attribute name="message" required="true" rtexprvalue="true" type="org.jamwiki.WikiMessage" description="The WikiMessage object to render" %>
