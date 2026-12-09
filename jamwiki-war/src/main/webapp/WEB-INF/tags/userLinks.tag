@@ -4,7 +4,7 @@
 %>
 
 <%@ taglib prefix="jamwiki" uri="http://jamwiki.org/taglib" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="security" uri="http://www.springframework.org/security/tags" %>
 <fmt:setBundle basename="ApplicationResources" />
 

@@ -1,16 +1,20 @@
-﻿2.0
+﻿1.4
 ===
 
 New Features:
 
-  * Drop support for Java 5. Java 6 or later is now required to run JAMWiki.
+  * Java 17 or later is now required to run JAMWiki.
+  * JAMWiki now requires a Jakarta EE 11 servlet container (Servlet 6.1,
+    e.g. Jetty 12 EE11 or Tomcat 11).
   * Remove the ability to automatically upgrade from versions prior to 1.2.
   * Remove deprecated TiddlyWiki importer.
-  * Upgrade to Spring Framework 3.2.1.RELEASE.
+  * Remove the unmaintained Bliki parser addon.  Wikis configured to use the
+    Bliki parser automatically fall back to the default parser.
+  * Upgrade to Spring Framework 7.1 and Spring Security 7.2.
   * Upgrade to Lucene Search 4.1.
   * Upgrade to HSQLDB 2.2.9.
-  * Upgrade to commons-io-2.4.
-  * Upgrade to slf4j 1.7.2.
+  * Upgrade to commons-io 2.22.0.
+  * Upgrade to slf4j 2.0 and logback 1.6.
 
 Bugfixes:
 

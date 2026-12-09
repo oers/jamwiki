@@ -24,12 +24,6 @@
 		</dependency>
 		<dependency>
 			<groupId>${project.groupId}</groupId>
-			<artifactId>bliki-parser</artifactId>
-			<version>${project.version}</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>${project.groupId}</groupId>
 			<artifactId>jamwiki-jflex-parser-tags</artifactId>
 			<version>${project.version}</version>
 			<scope>runtime</scope>
@@ -58,13 +52,13 @@
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>jstl</artifactId>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-			<groupId>taglibs</groupId>
-			<artifactId>standard</artifactId>
+			<groupId>org.glassfish.web</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
@@ -77,9 +71,9 @@
 		<finalName>jamwiki-${project.version}</finalName>
 		<plugins>
 			<plugin>
-				<!-- Jetty 12 with the EE8 environment (javax.servlet), matching the Servlet API used by this webapp -->
-				<groupId>org.eclipse.jetty.ee8</groupId>
-				<artifactId>jetty-ee8-maven-plugin</artifactId>
+				<!-- Jetty 12 with the EE11 environment (jakarta.servlet 6.1), matching Spring 7 -->
+				<groupId>org.eclipse.jetty.ee11</groupId>
+				<artifactId>jetty-ee11-maven-plugin</artifactId>
 				<version>${jetty.version}</version>
 				<configuration>
 					<webApp>

@@ -24,12 +24,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.FileUploadException;
-import org.apache.commons.fileupload.disk.DiskFileItemFactory;
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Part;
+import jakarta.servlet.http.HttpSession;
 import org.apache.commons.lang3.LocaleUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jamwiki.DataAccessException;
@@ -556,29 +554,31 @@ public class ServletUtil {
 
 	/**
 	 * Utility method for parsing a multipart servlet request.  This method returns
-	 * a list of FileItem objects that corresponds to the request.
+	 * a list of UploadedItem objects that corresponds to the request.
 	 *
 	 * @param request The servlet request containing the multipart request.
-	 * @return Returns a list of FileItem objects the corresponds to the request.
+	 * @return Returns a list of UploadedItem objects the corresponds to the request.
 	 * @throws WikiException Thrown if any problems occur while processing the request.
 	 */
-	public static List<FileItem> processMultipartRequest(HttpServletRequest request) throws WikiException {
-		File uploadDirectory = WikiUtil.getTempDirectory();
-		if (!uploadDirectory.exists()) {
-			throw new WikiException(new WikiMessage("upload.error.directorycreate", uploadDirectory.getAbsolutePath()));
-		}
+	public static List<UploadedItem> processMultipartRequest(HttpServletRequest request) throws WikiException {
 		long maxFileSize = Environment.getLongValue(Environment.PROP_FILE_MAX_FILE_SIZE);
-		// Create a factory for disk-based file items
-		DiskFileItemFactory factory = new DiskFileItemFactory();
-		factory.setRepository(uploadDirectory);
-		ServletFileUpload upload = new ServletFileUpload(factory);
-		upload.setHeaderEncoding("UTF-8");
-		upload.setSizeMax(maxFileSize);
+		if (maxFileSize > 0 && request.getContentLengthLong() > maxFileSize) {
+			throw new WikiException(new WikiMessage("error.unknown", "the request was rejected because its size (" + request.getContentLengthLong() + ") exceeds the configured maximum (" + maxFileSize + ")"));
+		}
+		List<UploadedItem> items = new ArrayList<UploadedItem>();
 		try {
-			return (List<FileItem>)upload.parseRequest(request);
-		} catch (FileUploadException e) {
+			for (Part part : request.getParts()) {
+				items.add(new UploadedItem(part));
+			}
+		} catch (IOException e) {
+			throw new WikiException(new WikiMessage("error.unknown", e.getMessage()), e);
+		} catch (ServletException e) {
+			throw new WikiException(new WikiMessage("error.unknown", e.getMessage()), e);
+		} catch (IllegalStateException e) {
+			// thrown by the container if a size limit is exceeded
 			throw new WikiException(new WikiMessage("error.unknown", e.getMessage()), e);
 		}
+		return items;
 	}
 
 	/**

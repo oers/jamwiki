@@ -16,8 +16,8 @@
  */
 package org.jamwiki.authentication;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.jamwiki.utils.WikiLogger;
@@ -36,6 +36,13 @@ public class JAMWikiAuthenticationProcessingFilterEntryPoint extends LoginUrlAut
 	/** Standard logger. */
 	private static final WikiLogger logger = WikiLogger.getLogger(JAMWikiAuthenticationProcessingFilterEntryPoint.class.getName());
 	private JAMWikiErrorMessageProvider errorMessageProvider;
+
+	/**
+	 * @param loginFormUrl The login page URL, without context path and virtual wiki.
+	 */
+	public JAMWikiAuthenticationProcessingFilterEntryPoint(String loginFormUrl) {
+		super(loginFormUrl);
+	}
 
 	/**
 	 *
