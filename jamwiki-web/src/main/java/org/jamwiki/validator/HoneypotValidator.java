@@ -16,13 +16,17 @@
  */
 package org.jamwiki.validator;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import org.jamwiki.Environment;
 import org.jamwiki.model.Role;
 import org.jamwiki.servlets.ServletUtil;
 import org.jamwiki.utils.WikiLogger;
-import org.springframework.security.remoting.dns.DnsEntryNotFoundException;
-import org.springframework.security.remoting.dns.JndiDnsResolver;
+import java.util.Hashtable;
+import javax.naming.NamingException;
+import javax.naming.directory.Attribute;
+import javax.naming.directory.Attributes;
+import javax.naming.directory.DirContext;
+import javax.naming.directory.InitialDirContext;
 
 /**
  * Utility methods for working with the Project Honeypot API.  See
@@ -33,8 +37,6 @@ public class HoneypotValidator implements RequestValidator {
 	private static final WikiLogger logger = WikiLogger.getLogger(HoneypotValidator.class.getName());
 	/** DNS lookup address for Honeypot lookups.  IP and access key will be prepended to this value. */
 	private static final String PROJECT_HONEYPOT_DOMAIN = "dnsbl.httpbl.org";
-	/** Use the Spring DNS resolver as the Java InetAddress methods take excessively long on Windows machines. */
-	private static JndiDnsResolver JNDI_DNS_RESOLVER = new JndiDnsResolver();
 	/** Project Honeypot Octet for search engines. */
 	private static final int HONEYPOT_OCTET_SEARCH_ENGINE = 0;
 	/** Project Honeypot Octet for suspicious addresses. */
@@ -113,14 +115,40 @@ public class HoneypotValidator implements RequestValidator {
 	 */
 	private HoneypotResult retrieveHoneypotResult(String dnsLookupAddress) {
 		try {
-			HoneypotResult honeypotResult = new HoneypotResult(JNDI_DNS_RESOLVER.resolveIpAddress(dnsLookupAddress));
+			String ipAddress = this.resolveIpAddress(dnsLookupAddress);
+			if (ipAddress == null) {
+				return null;
+			}
+			HoneypotResult honeypotResult = new HoneypotResult(ipAddress);
 			if (honeypotResult.errorCheckOctet != 127 && honeypotResult.errorCheckOctet != -1) {
 				logger.info("Invalid result returned for DNS lookup of " + dnsLookupAddress + ": " + honeypotResult.ipAddress);
 				return null;
 			}
 			return honeypotResult;
-		} catch (DnsEntryNotFoundException e) {
+		} catch (NamingException e) {
 			return null;
+		}
+	}
+
+	/**
+	 * Resolve the IPv4 address (A record) for a host name using a JNDI DNS lookup.
+	 * JNDI is used instead of InetAddress since the Java InetAddress methods take
+	 * excessively long on Windows machines and cache negative results.
+	 *
+	 * @return The IP address, or <code>null</code> if no A record exists.
+	 */
+	private String resolveIpAddress(String hostName) throws NamingException {
+		Hashtable<String, String> env = new Hashtable<String, String>();
+		env.put(DirContext.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.dns.DnsContextFactory");
+		DirContext context = new InitialDirContext(env);
+		try {
+			Attributes attributes = context.getAttributes(hostName, new String[] {"A"});
+			Attribute attribute = attributes.get("A");
+			return (attribute == null || attribute.size() == 0) ? null : String.valueOf(attribute.get());
+		} catch (javax.naming.NameNotFoundException e) {
+			return null;
+		} finally {
+			context.close();
 		}
 	}
 

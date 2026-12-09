@@ -9,9 +9,9 @@
 * [[JAMWiki:Header]]
 * [[JAMWiki:Custom.css]] - このサイトのCSSスタイルを保持するスタイルシート。
 
-最後にJAMWikiプロジェクトへのご協力のお願いです。インストールの成否を、ぜひ、[http://jamwiki.org/ jamwiki.org]でお知らせください。
-また、JAMWikiの改良のために、フィードバック、質問、バグレポートも [http://jamwiki.org/ jamiki.org]にお寄せください。
-[http://jamwiki.org/ jamwiki.org]には、最新のドキュメンテーションもあり、あなたのWikiをさらにカスタマイズするための情報を提供しています。
+最後にJAMWikiプロジェクトへのご協力のお願いです。インストールの成否を、ぜひ、[https://github.com/oers/jamwiki GitHub]でお知らせください。
+また、JAMWikiの改良のために、フィードバック、質問、バグレポートも [https://github.com/oers/jamwiki GitHub]にお寄せください。
+[https://github.com/oers/jamwiki GitHub]には、最新のドキュメンテーションもあり、あなたのWikiをさらにカスタマイズするための情報を提供しています。
 
 その他の便利な機能:
 

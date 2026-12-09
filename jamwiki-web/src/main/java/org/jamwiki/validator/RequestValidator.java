@@ -16,7 +16,7 @@
  */
 package org.jamwiki.validator;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Interface used when determining whether or not to allow or disallow

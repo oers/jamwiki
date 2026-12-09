@@ -7,7 +7,7 @@ Az lapokat az oldal tetején található "szerkesztés" fülre való kattintáss
 * [[JAMWiki:Header]]
 * [[JAMWiki:Custom.css]] - a CSS kódot tartalmazó oldal.
 
-Támogasd azzal a JAMWiki-t, hogy leírod a telepítés sikerességét a [http://jamwiki.org/ jamwiki.org] oldalon.  Kérdéseket, hibajelentéseket és ötleteket is hagyhatsz az oldalon, ezzel is segítve a wikit.  Ezen kívül ott megtalálhatod a legújabb JAMWiki dokumentációt is.
+Támogasd azzal a JAMWiki-t, hogy leírod a telepítés sikerességét a [https://github.com/oers/jamwiki GitHub] oldalon.  Kérdéseket, hibajelentéseket és ötleteket is hagyhatsz az oldalon, ezzel is segítve a wikit.  Ezen kívül ott megtalálhatod a legújabb JAMWiki dokumentációt is.
 
 Néhány hasznos funkció:
 

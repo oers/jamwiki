@@ -18,7 +18,9 @@
  */
 package org.jamwiki.utils;
 
+import org.jamwiki.Environment;
 import org.jamwiki.JAMWikiUnitTest;
+import org.jamwiki.parser.jflex.JFlexParser;
 import org.jamwiki.WikiException;
 import org.jamwiki.WikiMessage;
 import org.junit.Test;
@@ -207,6 +209,20 @@ public class WikiUtilTest extends JAMWikiUnitTest {
 			fail("Expected WikiException to be thrown");
 		} catch (WikiException ex) {
 			assertEquals("ex.getWikiMessage().getKey()", "error.loginempty", ex.getWikiMessage().getKey());
+		}
+	}
+
+	/**
+	 * The removed Bliki parser must fall back to the default parser.
+	 */
+	@Test
+	public void testParserInstanceFallsBackFromRemovedBlikiParser() throws Throwable {
+		String original = Environment.getValue(Environment.PROP_PARSER_CLASS);
+		try {
+			Environment.setValue(Environment.PROP_PARSER_CLASS, "org.jamwiki.parser.bliki.BlikiParser");
+			assertEquals(JFlexParser.class, WikiUtil.parserInstance().getClass());
+		} finally {
+			Environment.setValue(Environment.PROP_PARSER_CLASS, original);
 		}
 	}
 }
