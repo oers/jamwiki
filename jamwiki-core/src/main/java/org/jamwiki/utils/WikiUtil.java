@@ -387,6 +387,13 @@ public class WikiUtil {
 		return oldVersion.before(currentVersion);
 	}
 
+	/** Class name of the former Bliki parser addon, which has been removed. */
+	private static final String REMOVED_BLIKI_PARSER_CLASS = "org.jamwiki.parser.bliki.BlikiParser";
+	/** Class name of the default JAMWiki parser. */
+	private static final String DEFAULT_PARSER_CLASS = "org.jamwiki.parser.jflex.JFlexParser";
+	/** Log the Bliki fallback warning only once. */
+	private static boolean BLIKI_FALLBACK_LOGGED = false;
+
 	/**
 	 * Utility method to retrieve an instance of the current system parser.
 	 *
@@ -394,6 +401,14 @@ public class WikiUtil {
 	 */
 	public static JAMWikiParser parserInstance() {
 		String parserInstanceClass = Environment.getValue(Environment.PROP_PARSER_CLASS);
+		if (REMOVED_BLIKI_PARSER_CLASS.equals(parserInstanceClass)) {
+			// the Bliki parser addon was removed; fall back to the default parser
+			if (!BLIKI_FALLBACK_LOGGED) {
+				logger.warn("The Bliki parser is no longer available, using the default parser instead.  Update the parser setting on the Special:Admin page.");
+				BLIKI_FALLBACK_LOGGED = true;
+			}
+			parserInstanceClass = DEFAULT_PARSER_CLASS;
+		}
 		try {
 			return (JAMWikiParser)ResourceUtil.instantiateClass(parserInstanceClass);
 		} catch (ClassCastException e) {
