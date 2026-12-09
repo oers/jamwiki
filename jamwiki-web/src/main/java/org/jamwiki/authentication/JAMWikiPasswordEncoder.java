@@ -18,7 +18,9 @@ package org.jamwiki.authentication;
 
 import org.jamwiki.utils.Encryption;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.authentication.encoding.PasswordEncoder;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * Custom implementation of the JAMWiki password encoder.  This class is (hopefully)
@@ -30,30 +32,31 @@ public class JAMWikiPasswordEncoder implements PasswordEncoder {
 	/**
 	 * Encode a password as specified by the Spring Security PasswordEncoder interface.
 	 *
-	 * @param rawPass the password to encode
-	 * @param salt Ignored by JAMWiki.
+	 * @param rawPassword the password to encode
 	 * @return encoded password
 	 */
-	public String encodePassword(String rawPass, Object salt) {
-		if (StringUtils.isBlank(rawPass)) {
+	@Override
+	public String encode(CharSequence rawPassword) {
+		if (rawPassword == null || StringUtils.isBlank(rawPassword.toString())) {
 			throw new IllegalArgumentException("Password cannot be empty");
 		}
-		return Encryption.encrypt(rawPass);
+		return Encryption.encrypt(rawPassword.toString());
 	}
 
 	/**
 	 * Validate a raw password against an encoded password as specified by the Spring
 	 * Security PasswordEncoder interface.
 	 *
-	 * @param encPass a pre-encoded password
-	 * @param rawPass a raw password to encode and compare against the pre-encoded password
-	 * @param salt Ignored by JAMWiki.
+	 * @param rawPassword a raw password to encode and compare against the pre-encoded password
+	 * @param encodedPassword a pre-encoded password
 	 * @return true if the password is valid , false otherwise
 	 */
-	public boolean isPasswordValid(String encPass, String rawPass, Object salt) {
-		if (StringUtils.isBlank(rawPass)) {
+	@Override
+	public boolean matches(CharSequence rawPassword, String encodedPassword) {
+		if (rawPassword == null || StringUtils.isBlank(rawPassword.toString()) || encodedPassword == null) {
 			return false;
 		}
-		return StringUtils.equals(encPass, Encryption.encrypt(rawPass));
+		String encoded = Encryption.encrypt(rawPassword.toString());
+		return MessageDigest.isEqual(encodedPassword.getBytes(StandardCharsets.UTF_8), encoded.getBytes(StandardCharsets.UTF_8));
 	}
 }

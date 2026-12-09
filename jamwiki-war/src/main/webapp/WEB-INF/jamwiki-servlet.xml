@@ -2,10 +2,10 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-                http://www.springframework.org/schema/beans/spring-beans-3.1.xsd">
+                https://www.springframework.org/schema/beans/spring-beans.xsd">
 
 	<!-- map everything but the default topic mapping -->
-	<bean id="urlMapping" class="org.springframework.web.servlet.handler.SimpleUrlHandlerMapping">
+	<bean id="urlMapping" class="org.jamwiki.servlets.ServletPathHandlerMapping">
 		<property name="order" value="1" />
 		<!-- this property is required for the "/uploads" pattern -->
 		<property name="alwaysUseFullPath" value="true" />
@@ -16,60 +16,69 @@
 		</property>
 		<property name="mappings">
 			<props>
-				<prop key="/**/Special:Account">Register</prop>
-				<prop key="/**/Special:Admin">Admin</prop>
-				<prop key="/**/Special:AllPages">Items</prop>
-				<prop key="/**/Special:Block">Block</prop>
-				<prop key="/**/Special:BlockList">BlockList</prop>
-				<prop key="/**/Special:Categories">Category</prop>
-				<prop key="/**/Special:Contributions">Contributions</prop>
-				<prop key="/**/Special:Diff">Diff</prop>
-				<prop key="/**/Special:Edit">Edit</prop>
-				<prop key="/**/Special:Export">Export</prop>
-				<prop key="/**/Special:FileList">Items</prop>
-				<prop key="/**/Special:History">History</prop>
-				<prop key="/**/Special:Import">Import</prop>
-				<prop key="/**/Special:ImageList">Items</prop>
-				<prop key="/**/Special:LinkTo">LinkTo</prop>
-				<prop key="/**/Special:ListUsers">Items</prop>
-				<prop key="/**/Special:Login">Login</prop>
-				<prop key="/**/Special:Logout">Login</prop>
-				<prop key="/**/Special:Log">Log</prop>
-				<prop key="/**/Special:Logs">Log</prop>
-				<prop key="/**/Special:Maintenance">Admin</prop>
-				<prop key="/**/Special:Manage">Manage</prop>
-				<prop key="/**/Special:Move">Move</prop>
-				<prop key="/**/Special:OrphanedPages">Items</prop>
-				<prop key="/**/Special:PasswordReset">PasswordReset</prop>
-				<prop key="/**/Special:Print">Printable</prop>
-				<prop key="/**/Special:RecentChanges">RecentChanges</prop>
-				<prop key="/**/Special:RecentChangesFeed">RecentChangesFeed</prop>
-				<prop key="/**/Special:Roles">Roles</prop>
-				<prop key="/**/Special:Search">Search</prop>
-				<prop key="/**/Special:Setup">Setup</prop>
-				<prop key="/**/Special:Source">ViewSource</prop>
-				<prop key="/**/Special:SpecialPages">SpecialPages</prop>
-				<prop key="/**/Special:TopicsAdmin">Items</prop>
-				<prop key="/**/Special:Translation">Translation</prop>
-				<prop key="/**/Special:Unblock">Block</prop>
-				<prop key="/**/Special:Upgrade">Upgrade</prop>
-				<prop key="/**/Special:Upload">Upload</prop>
-				<prop key="/**/Special:VirtualWiki">VirtualWiki</prop>
-				<prop key="/**/Special:Watchlist">Watchlist</prop>
-				<prop key="/**/jamwiki.css">Stylesheet</prop>
-				<prop key="/uploads/**/*">Image</prop>
+				<prop key="/Special:Account">Register</prop>
+				<prop key="/Special:Admin">Admin</prop>
+				<prop key="/Special:AllPages">Items</prop>
+				<prop key="/Special:Block">Block</prop>
+				<prop key="/Special:BlockList">BlockList</prop>
+				<prop key="/Special:Categories">Category</prop>
+				<prop key="/Special:Contributions">Contributions</prop>
+				<prop key="/Special:Diff">Diff</prop>
+				<prop key="/Special:Edit">Edit</prop>
+				<prop key="/Special:Export">Export</prop>
+				<prop key="/Special:FileList">Items</prop>
+				<prop key="/Special:History">History</prop>
+				<prop key="/Special:Import">Import</prop>
+				<prop key="/Special:ImageList">Items</prop>
+				<prop key="/Special:LinkTo">LinkTo</prop>
+				<prop key="/Special:ListUsers">Items</prop>
+				<prop key="/Special:Login">Login</prop>
+				<prop key="/Special:Logout">Login</prop>
+				<prop key="/Special:Log">Log</prop>
+				<prop key="/Special:Logs">Log</prop>
+				<prop key="/Special:Maintenance">Admin</prop>
+				<prop key="/Special:Manage">Manage</prop>
+				<prop key="/Special:Move">Move</prop>
+				<prop key="/Special:OrphanedPages">Items</prop>
+				<prop key="/Special:PasswordReset">PasswordReset</prop>
+				<prop key="/Special:Print">Printable</prop>
+				<prop key="/Special:RecentChanges">RecentChanges</prop>
+				<prop key="/Special:RecentChangesFeed">RecentChangesFeed</prop>
+				<prop key="/Special:Roles">Roles</prop>
+				<prop key="/Special:Search">Search</prop>
+				<prop key="/Special:Setup">Setup</prop>
+				<prop key="/Special:Source">ViewSource</prop>
+				<prop key="/Special:SpecialPages">SpecialPages</prop>
+				<prop key="/Special:TopicsAdmin">Items</prop>
+				<prop key="/Special:Translation">Translation</prop>
+				<prop key="/Special:Unblock">Block</prop>
+				<prop key="/Special:Upgrade">Upgrade</prop>
+				<prop key="/Special:Upload">Upload</prop>
+				<prop key="/Special:VirtualWiki">VirtualWiki</prop>
+				<prop key="/Special:Watchlist">Watchlist</prop>
+				<prop key="/jamwiki.css">Stylesheet</prop>
 			</props>
 		</property>
 	</bean>
 
 	<!-- if this mapping triggers then nothing above matched, default to topic -->
-	<bean id="urlMappingDefault" class="org.springframework.web.servlet.handler.SimpleUrlHandlerMapping">
+	<bean id="urlMappingUploads" class="org.jamwiki.servlets.ServletPathHandlerMapping">
+		<property name="order" value="0" />
+		<property name="includeServletPath" value="/uploads" />
+		<property name="mappings">
+			<props>
+				<prop key="/**">Image</prop>
+			</props>
+		</property>
+	</bean>
+	<bean id="urlMappingDefault" class="org.jamwiki.servlets.ServletPathHandlerMapping">
 		<property name="interceptors">
 			<list>
 				<bean class="org.jamwiki.servlets.JAMWikiLocaleInterceptor" />
 			</list>
 		</property>
 		<property name="order" value="2" />
+		<property name="excludeServletPath" value="/uploads" />
 		<property name="mappings">
 			<props>
 				<prop key="/*">Topic</prop>

@@ -19,9 +19,8 @@ package org.jamwiki.servlets;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import org.apache.commons.fileupload.FileItem;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.jamwiki.WikiException;
 import org.jamwiki.WikiMessage;
 import org.jamwiki.migrate.MigrationException;
@@ -62,8 +61,8 @@ public class ImportServlet extends JAMWikiServlet {
 	 */
 	private void importFile(HttpServletRequest request, ModelAndView next, WikiPageInfo pageInfo) {
 		try {
-			List<FileItem> fileItems = ServletUtil.processMultipartRequest(request);
-			for (FileItem fileItem : fileItems) {
+			List<UploadedItem> fileItems = ServletUtil.processMultipartRequest(request);
+			for (UploadedItem fileItem : fileItems) {
 				if (fileItem.isFormField()) {
 					continue;
 				}
@@ -99,7 +98,7 @@ public class ImportServlet extends JAMWikiServlet {
 	/**
 	 *
 	 */
-	private File saveFileItem(FileItem item) throws WikiException {
+	private File saveFileItem(UploadedItem item) throws WikiException {
 		// upload user file to the server
 		File directory = WikiUtil.getTempDirectory();
 		if (!directory.exists()) {
