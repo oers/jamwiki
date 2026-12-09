@@ -35,7 +35,7 @@ used with JMX monitors.
 <ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="ehcache.xsd"
          updateCheck="false" monitoring="autodetect"
-         dynamicConfig="true" maxBytesLocalHeap="15%">
+         dynamicConfig="true">
 
     <!--
     JAMWiki cache configurations
@@ -52,7 +52,7 @@ used with JMX monitors.
     on every page.
     -->
     <cache name="org.jamwiki.WikiBase.CACHE_PARSED_TOPIC_CONTENT"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -64,7 +64,7 @@ used with JMX monitors.
     the list of all interwiki values.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_INTERWIKI_LIST"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -76,7 +76,7 @@ used with JMX monitors.
     object which is the list of all namespaces.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_NAMESPACE_LIST"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -88,7 +88,7 @@ used with JMX monitors.
     elements held in this cache should be relatively small.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_ROLE_MAP_GROUP"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -100,7 +100,7 @@ used with JMX monitors.
     not be particularly large, so a large cache is probably safe.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_TOPIC_IDS_BY_NAME"
-           maxBytesLocalHeap="3%"
+           maxEntriesLocalHeap="5000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -112,7 +112,7 @@ used with JMX monitors.
     not be particularly large, so a large cache is probably safe.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_TOPIC_NAMES_BY_NAME"
-           maxBytesLocalHeap="3%"
+           maxEntriesLocalHeap="5000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -124,7 +124,7 @@ used with JMX monitors.
     when purging topic versions.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_TOPIC_VERSIONS"
-           maxBytesLocalHeap="2%"
+           maxEntriesLocalHeap="2500"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -136,7 +136,7 @@ used with JMX monitors.
     so limit it based on available heap.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_TOPICS_BY_ID"
-           maxBytesLocalHeap="5%"
+           maxEntriesLocalHeap="10000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -148,7 +148,7 @@ used with JMX monitors.
     being blocked then this should be a very small cache.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_USER_BLOCKS_ACTIVE"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="1800"
@@ -160,7 +160,7 @@ used with JMX monitors.
     a reasonable number of users.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_USER_BY_USER_ID"
-           maxBytesLocalHeap="2%"
+           maxEntriesLocalHeap="2500"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -172,7 +172,7 @@ used with JMX monitors.
     a reasonable number of users.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_USER_BY_USER_NAME"
-           maxBytesLocalHeap="2%"
+           maxEntriesLocalHeap="2500"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -184,7 +184,7 @@ used with JMX monitors.
     object which is the list of all virtual wikis.
     -->
     <cache name="org.jamwiki.db.AnsiDataHandler.CACHE_VIRTUAL_WIKI_LIST"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"
@@ -196,7 +196,7 @@ used with JMX monitors.
     lookups to cache.  Note that each dimension element be fairly small.
     -->
     <cache name="org.jamwiki.parser.image.ImageUtil.CACHE_IMAGE_DIMENSIONS"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="true"
            maxElementsOnDisk="100000"
            eternal="false"
@@ -209,7 +209,7 @@ used with JMX monitors.
     small size should be OK.
     -->
     <cache name="org.jamwiki.utils.DiffUtil.CACHE_DIFF_INFORMATION"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="true"
            maxElementsOnDisk="100000"
            eternal="false"
@@ -222,7 +222,7 @@ used with JMX monitors.
     should be large enough to hold all of them.
     -->
     <cache name="org.jamwiki.util.WikiUtil.CACHE_TEMPLATE_MESSAGE_FORMATTER"
-           maxBytesLocalHeap="1%"
+           maxEntriesLocalHeap="1000"
            overflowToDisk="false"
            eternal="false"
            timeToIdleSeconds="600"

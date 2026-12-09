@@ -150,7 +150,7 @@ public class UpgradeUtil {
 	 */
 	private boolean upgradeSearchIndex() {
 		WikiVersion oldVersion = new WikiVersion(Environment.getValue(Environment.PROP_BASE_WIKI_VERSION));
-		boolean upgradeRequired = (oldVersion.before(2, 0, 0));
+		boolean upgradeRequired = (oldVersion.before(1, 4, 0));
 		if (upgradeRequired && this.performUpgrade) {
 			try {
 				int topicCount = WikiBase.getDataHandler().lookupTopicCount(VirtualWiki.defaultVirtualWiki().getName(), null);
