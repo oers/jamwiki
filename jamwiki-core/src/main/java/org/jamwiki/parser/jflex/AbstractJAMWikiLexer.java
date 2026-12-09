@@ -340,7 +340,7 @@ public abstract class AbstractJAMWikiLexer extends JFlexLexer {
 	 */
 	protected void popTag(String tagType) throws ParserException {
 		if (this.tagStack.size() <= 1) {
-			logger.warn("popTag called on an empty tag stack or on the root stack element.  Please report this error on jamwiki.org, and provide the wiki syntax for the topic being parsed.");
+			logger.warn("popTag called on an empty tag stack or on the root stack element.  Please report this error on https://github.com/oers/jamwiki/issues, and provide the wiki syntax for the topic being parsed.");
 		}
 		if (!this.peekTag().getTagType().equals(tagType)) {
 			// handle the case where the tag being popped is not the current tag on
@@ -422,7 +422,7 @@ public abstract class AbstractJAMWikiLexer extends JFlexLexer {
 		String tagType;
 		for (int i = 1; i <= previousDepth; i++) {
 			if (listTagTypes != null && (listTagTypes.size() - i) < 0) {
-				logger.warn("processListStack has encountered an invalid list stack.  Please report this error on jamwiki.org, and provide the wiki syntax for the topic being parsed.");
+				logger.warn("processListStack has encountered an invalid list stack.  Please report this error on https://github.com/oers/jamwiki/issues, and provide the wiki syntax for the topic being parsed.");
 				break;
 			}
 			tagType = listTagTypes.get(listTagTypes.size() - i);
