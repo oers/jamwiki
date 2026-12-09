@@ -112,11 +112,11 @@ public class WikiCache<K, V> {
 			diskStoreConfiguration.setPath(directory.getPath());
 			configuration.addDiskStore(diskStoreConfiguration);
 			WikiCache.CACHE_MANAGER = new CacheManager(configuration);
+			logger.info("Initializing cache with disk store: " + diskStoreConfiguration.getPath());
 		} catch (Exception e) {
 			logger.error("Failure while initializing cache", e);
 			throw new RuntimeException(e);
 		}
-		logger.info("Initializing cache with disk store: " + WikiCache.CACHE_MANAGER.getDiskStorePath());
 		WikiCache.INITIALIZED = true;
 	}
 
