@@ -42,7 +42,6 @@
 		<lucene.version>4.1.0</lucene.version>
 		<slf4j.version>1.7.2</slf4j.version>
 		<jetty.version>12.1.16</jetty.version>
-		<jvm.addOpens>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens java.base/java.util.concurrent.locks=ALL-UNNAMED --add-opens java.base/java.lang.ref=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/sun.util.calendar=ALL-UNNAMED --add-opens java.base/sun.util.locale=ALL-UNNAMED</jvm.addOpens>
 	</properties>
 	<prerequisites>
 		<maven>${maven.version}</maven>
@@ -502,10 +501,6 @@
 				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>3.5.2</version>
-					<configuration>
-						<!-- Ehcache 2.x sizes cache entries via reflection, which needs these packages opened on Java 17+ -->
-						<argLine>${jvm.addOpens}</argLine>
-					</configuration>
 				</plugin>
 				<plugin>
 					<artifactId>maven-jar-plugin</artifactId>
