@@ -1,7 +1,7 @@
 INTRODUCTION
 ============
 
-Please see http://jamwiki.org for the latest notes and documentation.  This
+Please see https://github.com/oers/jamwiki for the latest notes and documentation.  This
 file attempts to provide basic information for getting an instance of JAMWiki
 running on your web application server.  In addition, instructions are
 provided for those interested in building JAMWiki from source.
@@ -43,7 +43,7 @@ database should use UTF-8 encoding.
 INSTALLATION
 ============
 
-See http://jamwiki.org/wiki/en/Installation for the complete installation
+See https://github.com/oers/jamwiki#readme for the complete installation
 instructions; see the UPGRADE.txt for the complete upgrade instructions - DO
 NOT attempt to upgrade JAMWiki using the new installation process!
 
@@ -87,18 +87,18 @@ admin user account, database tables (if using an external database), base
 properties, and default topics.  Once configuration is complete JAMWiki
 redirects to the wiki home page and is ready for use.  If any problems occur
 during installation please review the detailed installation instructions on
-http://jamwiki.org/wiki/en/Installation.  If your problem persists please
-report it on http://jira.jamwiki.org/ and include any relevant information
+https://github.com/oers/jamwiki#readme.  If your problem persists please
+report it on https://github.com/oers/jamwiki/issues and include any relevant information
 from your log files with the problem report.
 
 
 UPGRADES
 ========
 
-See the UPGRADE.txt file or http://jamwiki.org/wiki/en/Installation#Upgrades
+See the UPGRADE.txt file or https://github.com/oers/jamwiki#upgrading-an-existing-wiki
 for detailed upgrade instructions.  In most cases the JAMWiki upgrade process
 can be handled using an automated process.  If an upgrade fails please report
-the error on jamwiki.org, and then follow the manual upgrade steps outlined in
+the error on https://github.com/oers/jamwiki/issues, and then follow the manual upgrade steps outlined in
 the UPGRADE.txt document.
 
 
@@ -174,7 +174,7 @@ To create a new virtual wiki the following steps are required:
 BUILDING FROM SOURCE
 ====================
 
-See http://jamwiki.org/wiki/en/Building_from_Source for the latest
+See https://github.com/oers/jamwiki#build for the latest
 instructions about building the JAMWiki source.  The instructions below
 provide a brief overview of the JAMWiki build process.
 
