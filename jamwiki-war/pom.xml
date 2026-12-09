@@ -24,12 +24,6 @@
 		</dependency>
 		<dependency>
 			<groupId>${project.groupId}</groupId>
-			<artifactId>bliki-parser</artifactId>
-			<version>${project.version}</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>${project.groupId}</groupId>
 			<artifactId>jamwiki-jflex-parser-tags</artifactId>
 			<version>${project.version}</version>
 			<scope>runtime</scope>
