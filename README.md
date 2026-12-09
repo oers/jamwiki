@@ -13,6 +13,14 @@ The WAR requires a Jakarta EE 11 servlet container (e.g. Jetty 12 EE11, Tomcat 1
     mvn verify
     cd jamwiki-war && mvn jetty:run   # http://localhost:8080/jamwiki
 
+## Upgrading an existing wiki
+
+The internal database ("Internal Database" in the setup wizard) uses HSQLDB 2.7.
+On first start HSQLDB converts database files created by older JAMWiki versions
+(HSQLDB 2.2) to its current format. Older JAMWiki versions cannot open the
+converted files any more, so **back up the `database` folder in the JAMWiki home
+directory before upgrading**.
+
 ## Using the artifacts as a Maven dependency
 
 Every push to `master` publishes `-SNAPSHOT` artifacts to GitHub Packages, and every
