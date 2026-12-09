@@ -89,7 +89,11 @@ public abstract class MathUtil {
 		} catch (UnknownFunctionException e) {
 			throw new IllegalArgumentException(e.getMessage(), e);
 		} catch (UnparsableExpressionException e) {
-			throw new IllegalArgumentException(e.getMessage(), e);
+			// newer exp4j versions return verbose messages; report the expression itself
+			throw new IllegalArgumentException(expr, e);
+		} catch (ArithmeticException e) {
+			// exp4j 0.3.5+ throws on division by zero instead of returning infinity
+			throw new IllegalArgumentException("/ 0", e);
 		} catch (ClassCastException e) {
 			throw new IllegalArgumentException(expr);
 		} catch (EmptyStackException e) {

@@ -111,7 +111,7 @@
 			<dependency>
 				<groupId>de.congrace</groupId>
 				<artifactId>exp4j</artifactId>
-				<version>0.3.3</version>
+				<version>0.3.11</version>
 			</dependency>
 			<dependency>
 				<!-- transitive; pinned to a version without known CVEs -->
