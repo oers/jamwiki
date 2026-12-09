@@ -19,6 +19,8 @@ package org.jamwiki.search;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +34,8 @@ import org.apache.lucene.document.Field;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.index.DirectoryReader;
+import org.apache.lucene.index.IndexFormatTooNewException;
+import org.apache.lucene.index.IndexFormatTooOldException;
 import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
@@ -39,6 +43,7 @@ import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.BooleanQuery;
+import org.apache.lucene.search.BoostQuery;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
@@ -50,9 +55,7 @@ import org.apache.lucene.search.highlight.QueryScorer;
 import org.apache.lucene.search.highlight.SimpleHTMLEncoder;
 import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
 import org.apache.lucene.store.FSDirectory;
-import org.apache.lucene.store.LockFactory;
 import org.apache.lucene.store.SimpleFSLockFactory;
-import org.apache.lucene.util.Version;
 import org.apache.lucene.store.LockObtainFailedException;
 import org.jamwiki.Environment;
 import org.jamwiki.SearchEngine;
@@ -83,7 +86,6 @@ public class LuceneSearchEngine implements SearchEngine {
 	/** Name of the search index field that holds the un-processed topic namespace. */
 	private static final String FIELD_TOPIC_NAMESPACE = "topic_namespace";
 	/** Lucene compatibility version. */
-	protected static final Version USE_LUCENE_VERSION = Version.LUCENE_41;
 	/** Maximum number of results to return per search. */
 	// FIXME - make this configurable
 	protected static final int MAXIMUM_RESULTS_PER_SEARCH = 200;
@@ -165,11 +167,11 @@ public class LuceneSearchEngine implements SearchEngine {
 	 * appropriate Lucene search query.
 	 */
 	protected Query createSearchQuery(IndexSearcher searcher, StandardAnalyzer analyzer, String text, List<Integer> namespaces) throws IOException, ParseException {
-		BooleanQuery fullQuery = new BooleanQuery();
+		BooleanQuery.Builder fullQuery = new BooleanQuery.Builder();
 		QueryParser qp;
 		// build the namespace portion the query
 		if (namespaces != null && !namespaces.isEmpty()) {
-			qp = new QueryParser(USE_LUCENE_VERSION, FIELD_TOPIC_NAMESPACE, analyzer);
+			qp = new QueryParser(FIELD_TOPIC_NAMESPACE, analyzer);
 			StringBuilder namespaceText = new StringBuilder();
 			for (Integer namespaceId : namespaces) {
 				if (namespaceText.length() != 0) {
@@ -180,18 +182,18 @@ public class LuceneSearchEngine implements SearchEngine {
 			fullQuery.add(qp.parse(namespaceText.toString()), Occur.MUST);
 		}
 		// create a sub-query for topic name & topic text
-		BooleanQuery nameAndContentQuery = new BooleanQuery();
-		// topic name
-		qp = new QueryParser(USE_LUCENE_VERSION, FIELD_TOPIC_NAME_ANALYZED, analyzer);
-		nameAndContentQuery.add(qp.parse(text), Occur.SHOULD);
+		BooleanQuery.Builder nameAndContentQuery = new BooleanQuery.Builder();
+		// topic name - worth 3x as much as topic content in searches
+		qp = new QueryParser(FIELD_TOPIC_NAME_ANALYZED, analyzer);
+		nameAndContentQuery.add(new BoostQuery(qp.parse(text), 3.0f), Occur.SHOULD);
 		// topic content
-		qp = new QueryParser(USE_LUCENE_VERSION, FIELD_TOPIC_CONTENT, analyzer);
+		qp = new QueryParser(FIELD_TOPIC_CONTENT, analyzer);
 		nameAndContentQuery.add(qp.parse(text), Occur.SHOULD);
 		// rewrite the sub-query to expand it - required for wildcards to work with highlighter
-		Query subQuery = searcher.rewrite(nameAndContentQuery);
+		Query subQuery = searcher.rewrite(nameAndContentQuery.build());
 		// add the sub-query to the main query
 		fullQuery.add(subQuery, Occur.MUST);
-		return fullQuery;
+		return fullQuery.build();
 	}
 
 	/**
@@ -210,10 +212,8 @@ public class LuceneSearchEngine implements SearchEngine {
 		// this field is used internally in searches.
 		doc.add(new StringField(FIELD_TOPIC_NAMESPACE, topic.getNamespace().getId().toString(), Field.Store.NO));
 		// analyze the topic name so that (for example) a search for "New York" will match "New York City"
-		TextField nameField = new TextField(FIELD_TOPIC_NAME_ANALYZED, topic.getName(), Field.Store.NO);
-		// make the topic name worth 3x as much as topic content in searches
-		nameField.setBoost(3.0f);
-		doc.add(nameField);
+		// (the name is boosted at query time, see createSearchQuery)
+		doc.add(new TextField(FIELD_TOPIC_NAME_ANALYZED, topic.getName(), Field.Store.NO));
 		// analyze & store the topic content so that it is searchable and also usable for display in
 		// search result summaries
 		doc.add(new TextField(FIELD_TOPIC_CONTENT, topicContent, Field.Store.YES));
@@ -264,7 +264,7 @@ public class LuceneSearchEngine implements SearchEngine {
 	 *  contain the search term.
 	 */
 	public List<SearchResultEntry> findResults(String virtualWiki, String text, List<Integer> namespaces) {
-		StandardAnalyzer analyzer = new StandardAnalyzer(USE_LUCENE_VERSION);
+		StandardAnalyzer analyzer = new StandardAnalyzer();
 		List<SearchResultEntry> results = new ArrayList<SearchResultEntry>();
 		if (logger.isTraceEnabled()) {
 			logger.trace("search text: " + text);
@@ -273,7 +273,7 @@ public class LuceneSearchEngine implements SearchEngine {
 			IndexSearcher searcher = this.retrieveIndexSearcher(virtualWiki);
 			Query query = this.createSearchQuery(searcher, analyzer, text, namespaces);
 			// actually perform the search
-			TopScoreDocCollector collector = TopScoreDocCollector.create(MAXIMUM_RESULTS_PER_SEARCH, true);
+			TopScoreDocCollector collector = TopScoreDocCollector.create(MAXIMUM_RESULTS_PER_SEARCH, Integer.MAX_VALUE);
 			searcher.search(query, collector);
 			Highlighter highlighter = new Highlighter(new SimpleHTMLFormatter("<span class=\"highlight\">", "</span>"), new SimpleHTMLEncoder(), new QueryScorer(query, FIELD_TOPIC_CONTENT));
 			ScoreDoc[] hits = collector.topDocs().scoreDocs;
@@ -311,6 +311,12 @@ public class LuceneSearchEngine implements SearchEngine {
 			child.mkdirs();
 			IndexWriter writer = this.openIndexWriter(child, true);
 			writer.close();
+		} else if (!this.isIndexReadable(child)) {
+			// index was written by an incompatible (older) Lucene version - replace it with an
+			// empty index.  the content is restored by rebuilding the search index.
+			logger.warn("Search index " + child.getAbsolutePath() + " was created by an incompatible Lucene version and is being recreated.  Rebuild the search index from Special:Maintenance if search results are missing.");
+			IndexWriter writer = this.openIndexWriter(child, true);
+			writer.close();
 		}
 		return child;
 	}
@@ -318,8 +324,32 @@ public class LuceneSearchEngine implements SearchEngine {
 	/**
 	 * Open an IndexReader, executing error handling as needed.
 	 */
+	private boolean isIndexReadable(File searchIndexPath) throws IOException {
+		try (FSDirectory directory = FSDirectory.open(searchIndexPath.toPath())) {
+			if (!DirectoryReader.indexExists(directory)) {
+				return true;
+			}
+			DirectoryReader.open(directory).close();
+			return true;
+		} catch (IndexFormatTooOldException | IndexFormatTooNewException e) {
+			return false;
+		}
+	}
+
+	private void deleteIndexFiles(File searchIndexPath) throws IOException {
+		File[] files = searchIndexPath.listFiles();
+		if (files == null) {
+			return;
+		}
+		for (File file : files) {
+			if (file.isFile()) {
+				Files.delete(file.toPath());
+			}
+		}
+	}
+
 	private IndexReader openIndexReader(File searchIndexPath) throws IOException {
-		return DirectoryReader.open(FSDirectory.open(searchIndexPath));
+		return DirectoryReader.open(FSDirectory.open(searchIndexPath.toPath()));
 	}
 
 	/**
@@ -328,20 +358,25 @@ public class LuceneSearchEngine implements SearchEngine {
 	private IndexWriter openIndexWriter(File searchIndexPath, boolean create) throws IOException {
 		// NFS doesn't work with Lucene default locking as of Lucene 3.3, so use
 		// SimpleFSLockFactory instead.
-		LockFactory lockFactory = new SimpleFSLockFactory();
-		FSDirectory fsDirectory = FSDirectory.open(searchIndexPath, lockFactory);
+		if (create && !this.isIndexReadable(searchIndexPath)) {
+			// even OpenMode.CREATE reads the previous commit, which fails for indexes written
+			// by old Lucene versions, so remove the old index files first.
+			this.deleteIndexFiles(searchIndexPath);
+		}
+		FSDirectory fsDirectory = FSDirectory.open(searchIndexPath.toPath(), SimpleFSLockFactory.INSTANCE);
 		IndexWriter indexWriter = null;
 		try {
 			indexWriter = new IndexWriter(fsDirectory, this.retrieveIndexWriterConfig(create));
 		} catch (LockObtainFailedException e) {
+			// SimpleFSLockFactory leaves a stale lock file behind if the JVM was not shut down cleanly
 			logger.warn("Unable to obtain lock for " + searchIndexPath.getAbsolutePath() + ".  Attempting to forcibly unlock the index.");
-			if (IndexWriter.isLocked(fsDirectory)) {
-				try {
-					IndexWriter.unlock(fsDirectory);
+			Path lockFile = searchIndexPath.toPath().resolve(IndexWriter.WRITE_LOCK_NAME);
+			try {
+				if (Files.deleteIfExists(lockFile)) {
 					logger.info("Successfully unlocked search directory " + searchIndexPath.getAbsolutePath());
-				} catch (IOException ex) {
-					logger.warn("Unable to unlock search directory " + searchIndexPath.getAbsolutePath() + " " + ex.toString());
 				}
+			} catch (IOException ex) {
+				logger.warn("Unable to unlock search directory " + searchIndexPath.getAbsolutePath() + " " + ex.toString());
 			}
 		}
 		if (indexWriter == null) {
@@ -411,6 +446,15 @@ public class LuceneSearchEngine implements SearchEngine {
 	protected IndexSearcher retrieveIndexSearcher(String virtualWiki) throws IOException {
 		IndexSearcher searcher = searchers.get(virtualWiki);
 		if (searcher == null) {
+			// the searcher is reset after index changes, so pick up the latest index state
+			IndexReader indexReader = indexReaders.get(virtualWiki);
+			if (indexReader instanceof DirectoryReader) {
+				DirectoryReader newReader = DirectoryReader.openIfChanged((DirectoryReader) indexReader);
+				if (newReader != null) {
+					indexReaders.put(virtualWiki, newReader);
+					indexReader.close();
+				}
+			}
 			searcher = new IndexSearcher(this.retrieveIndexReader(virtualWiki));
 			searchers.put(virtualWiki, searcher);
 		}
@@ -458,7 +502,7 @@ public class LuceneSearchEngine implements SearchEngine {
 	 * Retrieve an IndexWriter configuration object.
 	 */
 	private IndexWriterConfig retrieveIndexWriterConfig(boolean create) {
-		IndexWriterConfig indexWriterConfig = new IndexWriterConfig(USE_LUCENE_VERSION, new StandardAnalyzer(USE_LUCENE_VERSION));
+		IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new StandardAnalyzer());
 		indexWriterConfig.setOpenMode(((create) ? IndexWriterConfig.OpenMode.CREATE : IndexWriterConfig.OpenMode.CREATE_OR_APPEND));
 		return indexWriterConfig;
 	}

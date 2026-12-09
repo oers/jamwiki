@@ -51,14 +51,14 @@ public class RankingAlgorithmSearchEngine extends LuceneSearchEngine {
 	 *  contain the search term.
 	 */
 	public List<SearchResultEntry> findResults(String virtualWiki, String text, List<Integer> namespaces) {
-		StandardAnalyzer analyzer = new StandardAnalyzer(USE_LUCENE_VERSION);
+		StandardAnalyzer analyzer = new StandardAnalyzer();
 		List<SearchResultEntry> results = new ArrayList<SearchResultEntry>();
 		logger.trace("search text: " + text);
 		try {
 			IndexSearcher searcher = this.retrieveIndexSearcher(virtualWiki);
 			Query query = this.createSearchQuery(searcher, analyzer, text, namespaces);
 			// actually perform the search
-			TopScoreDocCollector collector = TopScoreDocCollector.create(MAXIMUM_RESULTS_PER_SEARCH, true);
+			TopScoreDocCollector collector = TopScoreDocCollector.create(MAXIMUM_RESULTS_PER_SEARCH, Integer.MAX_VALUE);
 			Highlighter highlighter = new Highlighter(new SimpleHTMLFormatter("<span class=\"highlight\">", "</span>"), new SimpleHTMLEncoder(), new QueryScorer(query));
 			try {
 				Class classRQ = Class.forName("com.transaxtions.search.rankingalgorithm.RankingQuery");
