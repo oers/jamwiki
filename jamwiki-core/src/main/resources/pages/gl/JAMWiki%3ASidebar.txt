@@ -6,6 +6,6 @@
 * [[Special:SpecialPages|Páxinas Especiais]]
 * [[Special:Upload|Subir Arquivo]]
 ----
-* [http://jamwiki.org/ JAMWiki]
+* [https://github.com/oers/jamwiki JAMWiki]
 * [http://sourceforge.net/projects/jamwiki/ Páxina de Sourceforge]
 * [http://mediawiki.org/ MediaWiki]

@@ -88,7 +88,7 @@
 </div>
 <div id="wiki-footer">
 	<div id="footer-custom"><c:out value="${footer}" escapeXml="false" /></div>
-	<div id="footer-logo"><a href="http://jamwiki.org/">JAMWiki</a> <fmt:message key="footer.message.version" /> <jamwiki:wiki-version/></div>
+	<div id="footer-logo"><a href="https://github.com/oers/jamwiki">JAMWiki</a> <fmt:message key="footer.message.version" /> <jamwiki:wiki-version/></div>
 </div>
 </div>
 
