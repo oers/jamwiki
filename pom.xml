@@ -39,7 +39,7 @@
 		<maven.version>2.2.0</maven.version>
 		<dependency.spring.version>7.1.0</dependency.spring.version>
 		<dependency.spring.security.version>7.2.0</dependency.spring.security.version>
-		<lucene.version>4.1.0</lucene.version>
+		<lucene.version>8.11.4</lucene.version>
 		<slf4j.version>2.0.19</slf4j.version>
 		<jetty.version>12.1.16</jetty.version>
 	</properties>
