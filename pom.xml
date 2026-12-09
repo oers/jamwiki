@@ -47,6 +47,18 @@
 	<prerequisites>
 		<maven>${maven.version}</maven>
 	</prerequisites>
+	<distributionManagement>
+		<repository>
+			<id>github</id>
+			<name>GitHub Packages</name>
+			<url>https://maven.pkg.github.com/oers/jamwiki</url>
+		</repository>
+		<snapshotRepository>
+			<id>github</id>
+			<name>GitHub Packages</name>
+			<url>https://maven.pkg.github.com/oers/jamwiki</url>
+		</snapshotRepository>
+	</distributionManagement>
 	<repositories>
 		<repository>
 			<id>congrace.de</id>
