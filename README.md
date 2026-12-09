@@ -1,12 +1,20 @@
 # jamwiki
+
+[![Build](https://github.com/oers/jamwiki/actions/workflows/maven.yml/badge.svg)](https://github.com/oers/jamwiki/actions/workflows/maven.yml)
+
 Mirror of jamwiki from http://jamwiki.org and https://jamwiki.svn.sourceforge.net/svnroot/jamwiki/wiki/trunk
 
 ## Build
 
-Requires Java 17+ (CI uses Java 21):
+Requires Java 17+ (CI uses Java 21). For local development the wiki runs on
+Jetty 12 (EE8 environment, `javax.servlet`) via the Jetty Maven plugin:
 
     mvn verify
     cd jamwiki-war && mvn jetty:run   # http://localhost:8080/jamwiki
+
+When deploying the WAR to your own servlet container on Java 17+, add the
+`--add-opens` flags from `.mvn/jvm.config` to that container's JVM options
+(needed by Ehcache 2.x).
 
 ## Using the artifacts as a Maven dependency
 
