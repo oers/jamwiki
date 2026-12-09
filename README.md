@@ -18,7 +18,8 @@ When deploying the WAR to your own servlet container on Java 17+, add the
 
 ## Using the artifacts as a Maven dependency
 
-Every push to `master` publishes the artifacts to GitHub Packages. GitHub Packages
+Every push to `master` publishes `-SNAPSHOT` artifacts to GitHub Packages, and every
+release (see below) publishes the release version. GitHub Packages
 needs authentication even for public packages, so add a personal access token
 (classic) with the `read:packages` scope to `~/.m2/settings.xml`:
 
@@ -48,6 +49,17 @@ Then in your `pom.xml`:
 <dependency>
   <groupId>org.jamwiki</groupId>
   <artifactId>jamwiki-core</artifactId>
-  <version>2.0-SNAPSHOT</version>
+  <version>1.4</version>
 </dependency>
 ```
+
+Use `1.4-SNAPSHOT` instead of `1.4` for the latest build from `master`.
+
+## Releasing
+
+Push a tag `v<version>`, for example:
+
+    git tag v1.4 && git push origin v1.4
+
+The release workflow builds and tests that version, publishes it to GitHub Packages,
+and creates a GitHub Release with the WAR attached.
