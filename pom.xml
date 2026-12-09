@@ -111,17 +111,23 @@
 			<dependency>
 				<groupId>commons-fileupload</groupId>
 				<artifactId>commons-fileupload</artifactId>
-				<version>1.2.2</version>
+				<version>1.6.0</version>
 			</dependency>
 			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>
-				<version>2.4</version>
+				<version>2.22.0</version>
 			</dependency>
 			<dependency>
 				<groupId>de.congrace</groupId>
 				<artifactId>exp4j</artifactId>
 				<version>0.3.3</version>
+			</dependency>
+			<dependency>
+				<!-- transitive; pinned to a version without known CVEs -->
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-compress</artifactId>
+				<version>1.28.0</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
@@ -163,7 +169,7 @@
 			<dependency>
 				<groupId>junit</groupId>
 				<artifactId>junit</artifactId>
-				<version>4.7</version>
+				<version>4.13.2</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -198,7 +204,7 @@
 			<dependency>
 				<groupId>ch.qos.logback</groupId>
 				<artifactId>logback-classic</artifactId>
-				<version>0.9.27</version>
+				<version>1.2.13</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.lucene</groupId>
