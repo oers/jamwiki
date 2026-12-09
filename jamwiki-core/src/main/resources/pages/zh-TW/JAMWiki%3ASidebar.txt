@@ -6,6 +6,6 @@
 * [[Special:SpecialPages|特殊頁面]]
 * [[Special:Upload|檔案上傳]]
 ----
-* [http://jamwiki.org/ JAMWiki]
+* [https://github.com/oers/jamwiki JAMWiki]
 * [http://sourceforge.net/projects/jamwiki/ SourceForge 專案]
 * [http://mediawiki.org/ MediaWiki]
